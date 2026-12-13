@@ -1,0 +1,1 @@
+﻿import React from 'react';import{createRoot}from'react-dom/client';import CarViewport from './src/CarViewport.jsx';createRoot(document.getElementById('root')).render(<CarViewport motion={{current:Number(new URLSearchParams(location.search).get('p')||.65)}}/>);

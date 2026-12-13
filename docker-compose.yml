@@ -1,0 +1,37 @@
+﻿services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: parkmitra
+      POSTGRES_USER: parkmitra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-only-password}
+    volumes:
+      - parkmitra_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parkmitra"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://parkmitra:${POSTGRES_PASSWORD:-demo-only-password}@db:5432/parkmitra
+      JWT_SECRET: ${JWT_SECRET:-development-only-change-me}
+      APP_ENV: ${APP_ENV:-development}
+      DEMO_SEED: ${DEMO_SEED:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      PUBLIC_FRONTEND_URL: ${PUBLIC_FRONTEND_URL:-http://localhost:5173}
+      REPORT_TTL_MINUTES: ${REPORT_TTL_MINUTES:-120}
+      EXPIRY_POLL_SECONDS: ${EXPIRY_POLL_SECONDS:-30}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    depends_on: [backend]
+volumes:
+  parkmitra_data:
