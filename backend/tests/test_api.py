@@ -2,9 +2,17 @@ import os
 import tempfile
 from pathlib import Path
 os.environ['DATABASE_URL'] = 'sqlite:///' + (Path(tempfile.mkdtemp(prefix='parkmitra-tests-')) / 'test.db').as_posix()
+import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def isolate_rate_limit_buckets():
+    from app.main import _requests
+    _requests.clear()
+    yield
+    _requests.clear()
 
 def login(email):
     r=client.post('/api/v1/auth/login',json={'email':email,'password':'parkmitra-demo'})
